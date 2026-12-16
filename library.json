@@ -1,0 +1,22 @@
+{
+  "name": "LogicBlock",
+  "version": "1.1",
+  "description": "A LogicBlock conceptualisation within cpp coding for mcu projects!",
+  "keywords": "logic, fpga, mcu",
+  "repository":
+  {
+    "type": "git",
+    "url": "tbd"
+  },
+  "authors":
+  [
+    {
+      "name": "Axledude",
+      "email": "kamryn.g1708@gmail.com",
+      "url": "N/A"
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": "*"
+}
