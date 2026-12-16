@@ -65,5 +65,3 @@ BoolString simpleLogic(BoolString inp) {
     if (!a)     out |= BITMASK(1); // Output 1 = NOT A
     return out;
 }
-
-
