@@ -8,6 +8,7 @@
 #ifndef PLATFORMIO_PROJECTS_LOGICBLOCK_H
 #define PLATFORMIO_PROJECTS_LOGICBLOCK_H
 #include <Arduino.h>
+// #include <MCUDebugger.h>
 #include <vector>
 
 #if defined(BOOLSTRING_SIZE_MAX)
@@ -20,45 +21,73 @@
 #endif
 
 #define BITMASK(n) (1<<n)
-#define MAX_BOOLSTRING_BIT_SIZE sizeof(BOOLSTRING_SIZE)*8
+#define BOOLSTRING_BYTE_SIZE sizeof(BOOLSTRING_SIZE)
+#define BOOLSTRING_BIT_SIZE sizeof(BOOLSTRING_SIZE)*8
 
-typedef uint8_t DigitalPin; // general pin number
 typedef BOOLSTRING_SIZE BoolString; // all outputs concatenated as a 8bit int
-
+typedef uint64_t ExtendedBoolString;
+typedef uint8_t Pin;
 using std::vector;
 
+using DigitalSignals = BoolString;    // use as selectors in constructor
+using AnalogSignals  = vector<Pin>;   // use as selectors in constructor
+
+template<typename InTp, typename OutTp>
 class LogicBlock {
-    using logicPtr = BoolString(*)(BoolString); // function pointer attaches
+    using logicPtr = OutTp(*)(InTp);
     logicPtr logic;
-    vector<DigitalPin>
-        inputs,  // { D0,D3,D4,D2 } == { (!2)(4)(!3)(!0) | 0100 }
-        outputs; // { D7,D8,D1,D5 } == {  (5)(!1)(8)(7)  | 1011 }
+    vector<Pin>  //  exchangable meanings for "PinNam" or "PinValue"
+        inputs,  // { D0,D3,D4,D2 } == { (!2)(4)(!3)(!0) |   0100   }
+        outputs; // {  A0, A1, A2 } == { (8ub)(8ub)(8ub) | 0|127|255}
+    InTp inputStates;
+    OutTp outputStates;
 public:
     uint8_t inpNum, otpNum;
-    LogicBlock(const vector<DigitalPin>& inp,const vector<DigitalPin>& otp) : inputs(inp), outputs(otp) {
-        this->inpNum = inp.size();
-        this->otpNum = otp.size();
-        for (DigitalPin& pin : inputs)  { pinMode(pin, INPUT ); }
-        for (DigitalPin& pin : outputs) { pinMode(pin, OUTPUT); }
+    LogicBlock(const vector<Pin>& inp, const vector<Pin>& otp)
+        : logic(nullptr), inputs(inp), outputs(otp), inpNum(inp.size()), otpNum(otp.size()) {
+        // Initialise InputPins
+        if constexpr        (std::is_same_v<InTp, DigitalSignals>) {
+            for (const Pin &pin: inputs) pinMode(pin, INPUT_PULLDOWN);
+        } else if constexpr (std::is_same_v<InTp, AnalogSignals>) {
+            for (const Pin &pin: inputs) pinMode(pin, INPUT_ANALOG);
+        }
+        // Initialise OutputPins
+        if constexpr        (std::is_same_v<OutTp, DigitalSignals>) {
+            for (const Pin &pin: outputs) pinMode(pin, OUTPUT);
+        } else if constexpr (std::is_same_v<OutTp, AnalogSignals>) {
+            for (const Pin &pin: outputs) analogWrite(pin, 0);
+        }
     }
-    // devNote - this is similar to {this->inputs = inp} for private fields
-    // its signatured as bool but DigitalPins can be casted as (bool) onto the inp/otp
-    BoolString readInputs() const;                //
-    void writeOutputs(BoolString outState) const; //
-    void run(logicPtr passedFn);            // wraps the passed function that considers the return type to be used
+    /**/
+    void readInputs();                          // reads the current states and saves
+    void writeOutputs() const;                  // writes to the DigitalPins and saves
+    void run(logicPtr passedFn);                // wraps the passed function that considers the return type to be used
+    void run();                                 // remembers previous called logic, and itterates
+    void sampleRun(logicPtr passedFn);          // wraps the passed function that considers the return type to be used
+    void manualSetInputPins(BoolString set);    // manually sets the current saves of InputStates
+    void manualSetOutputPins(BoolString set);   // manually sets the current saves of OutputStates
+    // Getter methods
+    vector<Pin> getInputPins() {return inputs;}
+    vector<Pin> getOutputPins() {return outputs;}
+    InTp getInputStates() {return inputStates;}
+    OutTp getOutputStates() {return outputStates;}
 #ifdef DEBUGGER
     // Serial Printing Functions
+    void printInputStates() {
+    }
+    void printOutputStates() {
+    }
 #endif
 };
 
 // HELPER EXAMPLE METHODS
-BoolString concatenate(vector<DigitalPin>& inputs);
-vector<DigitalPin> slice(BoolString& boolstring);
+BoolString concatenateInpStates(vector<Pin>& inputs);
+vector<Pin> slice(BoolString& boolstring);
 
-BoolString ignoreBitOne(BoolString cntInput);
-BoolString ignoreBitTwo(BoolString cntInput);
-BoolString ignoreBitThree(BoolString cntInput);
-BoolString ignoreBitFour(BoolString cntInput);
+inline BoolString ignoreBitOne(BoolString inp)   { return inp & ~BITMASK(0); }
+inline BoolString ignoreBitTwo(BoolString inp)   { return inp & ~BITMASK(1); }
+inline BoolString ignoreBitThree(BoolString inp) { return inp & ~BITMASK(2); }
+inline BoolString ignoreBitFour(BoolString inp)  { return inp & ~BITMASK(3); }
 BoolString simpleLogic(BoolString inp);
 
 #ifdef DEBUGGER

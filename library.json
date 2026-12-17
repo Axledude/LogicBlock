@@ -3,6 +3,7 @@
   "version": "1.1",
   "description": "A LogicBlock conceptualisation within cpp coding for mcu projects!",
   "keywords": "logic, fpga, mcu",
+  "dependencies": "MCUDebugger",
   "repository":
   {
     "type": "git",

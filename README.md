@@ -9,12 +9,13 @@ description:    Initial design of the LogicBlock class, resemblence of a literal
                 wrapper, Input & Output returns and types still to be considered
 
 Version:        v1.1  
-commit:         "LogicBlock method implementations"     
-date:           16-12-2026    
-description:    Actual implementation of the ENCODER,DECODER and "run()" methods to asign a fnPtr by reference and situate the 
+commit:         "LogicBlock method implementations + template instantiations"     
+date:           16|17-12-2026      
+description:    (16th)Actual implementation of the ENCODER,DECODER and "run()" methods to asign a fnPtr by reference and situate the 
                 instanced object with the given functions logic, confirm usage of this lib is only for ardunio framework,
                 more work on the constructor initialisation with pin Input/Outputs, started debugger sections for build
-                flag orriented testing, included bunch of helper example methods in src
+                flag orriented testing, included bunch of helper example methods in src, (17th) converted lots of
+                changes to the template declarations -> -4% flash allocations!
                 
 
 Version:        v1.2         
