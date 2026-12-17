@@ -1,10 +1,12 @@
-/*
- * @author      axledude
- * @dateissued  14-12-2026
- * @breif       This library like class file encapsulates the essence of a logic block diagram with the functionality
- *              of a mcus digital asignment pins as reference for inputs and outputs, purely object oriented and
- *              suitble for users who wanna do quick logical expressions like how a cpu does in its architecture.
+
+////================================================================================================================////
+/**
+ * @author  axledude 14-12-2026
+ * @breif   This library like class file encapsulates the essence of a logic block diagram with the functionality of a
+ *          mcus digital asignment pins as reference for inputs and outputs, purely object oriented and suitble for
+ *          users who wanna do quick logical expressions like how a cpu does in its architecture.
 */
+////================================================================================================================////
 #ifndef PLATFORMIO_PROJECTS_LOGICBLOCK_H
 #define PLATFORMIO_PROJECTS_LOGICBLOCK_H
 #include <Arduino.h>
@@ -20,7 +22,7 @@
     // add in a macro that determinds input and output size of the vector
 #endif
 
-#define BITMASK(n) (1<<n)
+#define BITMASK(n) (1u<<n)
 #define BOOLSTRING_BYTE_SIZE sizeof(BOOLSTRING_SIZE)
 #define BOOLSTRING_BIT_SIZE sizeof(BOOLSTRING_SIZE)*8
 
@@ -32,31 +34,33 @@ using std::vector;
 using DigitalSignals = BoolString;    // use as selectors in constructor
 using AnalogSignals  = vector<Pin>;   // use as selectors in constructor
 
-template<typename InTp, typename OutTp>
+template<typename _InTp, typename _OutTp>
 class LogicBlock {
-    using logicPtr = OutTp(*)(InTp);
+    using logicPtr = _OutTp(*)(_InTp);
     logicPtr logic;
     vector<Pin>  //  exchangable meanings for "PinNam" or "PinValue"
         inputs,  // { D0,D3,D4,D2 } == { (!2)(4)(!3)(!0) |   0100   }
         outputs; // {  A0, A1, A2 } == { (8ub)(8ub)(8ub) | 0|127|255}
-    InTp inputStates;
-    OutTp outputStates;
+    _InTp inputStates;
+    _OutTp outputStates;
 public:
     uint8_t inpNum, otpNum;
     LogicBlock(const vector<Pin>& inp, const vector<Pin>& otp)
         : logic(nullptr), inputs(inp), outputs(otp), inpNum(inp.size()), otpNum(otp.size()) {
         // Initialise InputPins
-        if constexpr        (std::is_same_v<InTp, DigitalSignals>) {
+        if constexpr        (std::is_same_v<_InTp, DigitalSignals>) {
             for (const Pin &pin: inputs) pinMode(pin, INPUT_PULLDOWN);
-        } else if constexpr (std::is_same_v<InTp, AnalogSignals>) {
+        } else if constexpr (std::is_same_v<_InTp, AnalogSignals>) {
             for (const Pin &pin: inputs) pinMode(pin, INPUT_ANALOG);
         }
         // Initialise OutputPins
-        if constexpr        (std::is_same_v<OutTp, DigitalSignals>) {
+        if constexpr        (std::is_same_v<_OutTp, DigitalSignals>) {
             for (const Pin &pin: outputs) pinMode(pin, OUTPUT);
-        } else if constexpr (std::is_same_v<OutTp, AnalogSignals>) {
+        } else if constexpr (std::is_same_v<_OutTp, AnalogSignals>) {
             for (const Pin &pin: outputs) analogWrite(pin, 0);
         }
+        readInputs();
+        writeOutputs();
     }
     /**/
     void readInputs();                          // reads the current states and saves
@@ -69,8 +73,8 @@ public:
     // Getter methods
     vector<Pin> getInputPins() {return inputs;}
     vector<Pin> getOutputPins() {return outputs;}
-    InTp getInputStates() {return inputStates;}
-    OutTp getOutputStates() {return outputStates;}
+    _InTp getInputStates() {return inputStates;}
+    _OutTp getOutputStates() {return outputStates;}
 #ifdef DEBUGGER
     // Serial Printing Functions
     void printInputStates() {
