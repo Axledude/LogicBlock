@@ -16,9 +16,13 @@ description:    (16th)Actual implementation of the ENCODER,DECODER and "run()" m
                 more work on the constructor initialisation with pin Input/Outputs, started debugger sections for build
                 flag orriented testing, included bunch of helper example methods in src, (17th) converted lots of
                 changes to the template declarations -> -4% flash allocations!
-                
 
 Version:        v1.2         
 commit:         "TBD"     
 date:           TBD    
 description:    TBD
+
+Version:        v2.0 RELEASE!         
+commit:         "TBD"     
+date:           TBD    
+description:    Working first release of LogicBlock library!

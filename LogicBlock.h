@@ -57,6 +57,8 @@ public:
         } else if constexpr (std::is_same_v<OutTp, AnalogSignals>) {
             for (const Pin &pin: outputs) analogWrite(pin, 0);
         }
+        readInputs();
+        writeOutputs();
     }
     /**/
     void readInputs();                          // reads the current states and saves
