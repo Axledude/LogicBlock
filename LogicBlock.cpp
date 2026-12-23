@@ -2,32 +2,38 @@
 
 //====================================================================================================================//
     // 1. ENCODERS: Read DIGITAL/ANALOG input pins into their respective containers
-template<typename I, typename O>
-void LogicBlock<I,O>::readInputs() {
-    /* TODO needs reading logic now that type templateTypes are another logic source
-    BoolString state = 0;
-    for (size_t i = 0; i < inputs.size(); ++i) {
-        if (digitalRead(inputs[i]) == HIGH)
-            state |= BITMASK(i);
+template<typename InTp, typename OutTp>
+void LogicBlock<InTp,OutTp>::readInputs() {
+    if constexpr (std::is_same_v<InTp, DigitalSignals>) {
+        BoolString state = 0;
+        for (size_t i = 0; i < inputs.size(); ++i) {
+            if (digitalRead(inputs[i]) == HIGH) state |= BITMASK(i);
+        }
+        inputStates = state;
+    } else if constexpr (std::is_same_v<InTp, AnalogSignals>) {
+        for (size_t i = 0; i < inputs.size(); ++i) {
+            inputStates[i] = analogRead(inputs[i]);
+        }
     }
-    this->digitalInputStates = state;
-    /**/
 }
     // 2. DECODER: Write a bitmask directly to physical output pins
-template<typename I, typename O>
-void LogicBlock<I,O>::writeOutputs() const {
-    /* TODO needs writing logic again now templateTypes are implemented
-    for (size_t i = 0; i < outputs.size(); ++i) {
-        uint8_t level = digitalOutputStates & BITMASK(i) ? HIGH : LOW;
-        digitalWrite(outputs[i], level);
-    }
-    for (Pin output : outputs) {
-        analogWrite(output,(BoolString) analogOutputStates.at(output));
-    }
-    /**/
-}
 //====================================================================================================================//
-    // 3. RUNS: methods for executing / saving / passing the objects data and function on call.
+
+// 3. RUNS: methods for executing / saving / passing the objects data and function on call.
+template<typename InTp, typename OutTp>
+void LogicBlock<InTp,OutTp>::writeOutputs() const {
+    if constexpr (std::is_same_v<OutTp, DigitalSignals>) {
+        for (size_t i = 0; i < outputs.size(); ++i) {
+            uint8_t level = outputStates & BITMASK(i) ? HIGH : LOW;
+            digitalWrite(outputs[i], level);
+        }
+    } else if constexpr (std::is_same_v<OutTp, AnalogSignals>) {
+        for (size_t i = 0; i < outputs.size() && i < outputStates.size(); ++i) {
+            analogWrite(outputs[i], outputStates[i]);
+        }
+    }
+}
+
 template<typename I, typename O>
 void LogicBlock<I,O>::run(logicPtr passedFn) {
     if (passedFn == nullptr) return;    // Guard against calling an unassigned pointer
@@ -86,6 +92,7 @@ BoolString simpleLogic(BoolString inp) {
     if (!a)     out |= BITMASK(1); // Output 1 = NOT A
     return out;
 }
+
 
 template class LogicBlock<DigitalSignals, DigitalSignals>;
 template class LogicBlock<AnalogSignals, DigitalSignals>;

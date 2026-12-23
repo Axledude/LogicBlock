@@ -12,6 +12,7 @@
 #include <Arduino.h>
 // #include <MCUDebugger.h>
 #include <vector>
+#include <type_traits>
 
 #if defined(BOOLSTRING_SIZE_MAX)
     #define BOOLSTRING_SIZE uint32_t
@@ -26,7 +27,7 @@
 #define BOOLSTRING_BYTE_SIZE sizeof(BOOLSTRING_SIZE)
 #define BOOLSTRING_BIT_SIZE sizeof(BOOLSTRING_SIZE)*8
 
-typedef BOOLSTRING_SIZE BoolString; // all outputs concatenated as a 8bit int
+typedef BOOLSTRING_SIZE BoolString; // all outputs concatenated as a nbit int
 typedef uint64_t ExtendedBoolString;
 typedef uint8_t Pin;
 using std::vector;
@@ -45,11 +46,11 @@ class LogicBlock {
     OutTp outputStates;
 public:
     uint8_t inpNum, otpNum;
-    LogicBlock(const vector<Pin>& inp, const vector<Pin>& otp)
+    LogicBlock(const vector<Pin>& inp, const vector<Pin>& otp, PinMode inMode = INPUT_PULLDOWN)
         : logic(nullptr), inputs(inp), outputs(otp), inpNum(inp.size()), otpNum(otp.size()) {
         // Initialise InputPins
         if constexpr        (std::is_same_v<InTp, DigitalSignals>) {
-            for (const Pin &pin: inputs) pinMode(pin, INPUT_PULLDOWN);
+            for (const Pin &pin: inputs) pinMode(pin, inMode);
         } else if constexpr (std::is_same_v<InTp, AnalogSignals>) {
             for (const Pin &pin: inputs) pinMode(pin, INPUT_ANALOG);
         }
@@ -64,6 +65,7 @@ public:
     }
     /**/
     void readInputs();                          // reads the current states and saves
+    // void writeDigitalOutputs() const;
     void writeOutputs() const;                  // writes to the DigitalPins and saves
     void run(logicPtr passedFn);                // wraps the passed function that considers the return type to be used
     void run();                                 // remembers previous called logic, and itterates
