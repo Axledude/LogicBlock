@@ -34,29 +34,29 @@ using std::vector;
 using DigitalSignals = BoolString;    // use as selectors in constructor
 using AnalogSignals  = vector<Pin>;   // use as selectors in constructor
 
-template<typename _InTp, typename _OutTp>
+template<typename InTp, typename OutTp>
 class LogicBlock {
-    using logicPtr = _OutTp(*)(_InTp);
+    using logicPtr = OutTp(*)(InTp);
     logicPtr logic;
     vector<Pin>  //  exchangable meanings for "PinNam" or "PinValue"
         inputs,  // { D0,D3,D4,D2 } == { (!2)(4)(!3)(!0) |   0100   }
         outputs; // {  A0, A1, A2 } == { (8ub)(8ub)(8ub) | 0|127|255}
-    _InTp inputStates;
-    _OutTp outputStates;
+    InTp inputStates;
+    OutTp outputStates;
 public:
     uint8_t inpNum, otpNum;
     LogicBlock(const vector<Pin>& inp, const vector<Pin>& otp)
         : logic(nullptr), inputs(inp), outputs(otp), inpNum(inp.size()), otpNum(otp.size()) {
         // Initialise InputPins
-        if constexpr        (std::is_same_v<_InTp, DigitalSignals>) {
+        if constexpr        (std::is_same_v<InTp, DigitalSignals>) {
             for (const Pin &pin: inputs) pinMode(pin, INPUT_PULLDOWN);
-        } else if constexpr (std::is_same_v<_InTp, AnalogSignals>) {
+        } else if constexpr (std::is_same_v<InTp, AnalogSignals>) {
             for (const Pin &pin: inputs) pinMode(pin, INPUT_ANALOG);
         }
         // Initialise OutputPins
-        if constexpr        (std::is_same_v<_OutTp, DigitalSignals>) {
+        if constexpr        (std::is_same_v<OutTp, DigitalSignals>) {
             for (const Pin &pin: outputs) pinMode(pin, OUTPUT);
-        } else if constexpr (std::is_same_v<_OutTp, AnalogSignals>) {
+        } else if constexpr (std::is_same_v<OutTp, AnalogSignals>) {
             for (const Pin &pin: outputs) analogWrite(pin, 0);
         }
         readInputs();
@@ -73,8 +73,8 @@ public:
     // Getter methods
     vector<Pin> getInputPins() {return inputs;}
     vector<Pin> getOutputPins() {return outputs;}
-    _InTp getInputStates() {return inputStates;}
-    _OutTp getOutputStates() {return outputStates;}
+    InTp getInputStates() {return inputStates;}
+    OutTp getOutputStates() {return outputStates;}
 #ifdef DEBUGGER
     // Serial Printing Functions
     void printInputStates() {
