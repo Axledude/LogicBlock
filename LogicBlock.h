@@ -33,7 +33,7 @@ typedef uint8_t Pin;
 using std::vector;
 
 using DigitalSignals = BoolString;    // use as selectors in constructor
-using AnalogSignals  = vector<Pin>;   // use as selectors in constructor
+using AnalogSignals  = vector<BoolString>;   // use as selectors in constructor
 
 template<typename InTp, typename OutTp>
 class LogicBlock {
@@ -52,6 +52,8 @@ public:
         if constexpr        (std::is_same_v<InTp, DigitalSignals>) {
             for (const Pin &pin: inputs) pinMode(pin, inMode);
         } else if constexpr (std::is_same_v<InTp, AnalogSignals>) {
+            analogReadResolution(BOOLSTRING_BIT_SIZE);
+            inputStates.resize(inputs.size());
             for (const Pin &pin: inputs) pinMode(pin, INPUT_ANALOG);
         }
         // Initialise OutputPins
@@ -77,6 +79,7 @@ public:
     vector<Pin> getOutputPins() {return outputs;}
     InTp getInputStates() {return inputStates;}
     OutTp getOutputStates() {return outputStates;}
+
 #ifdef DEBUGGER
     // Serial Printing Functions
     void printInputStates() {

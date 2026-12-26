@@ -48,7 +48,7 @@ void LogicBlock<I,O>::run() {
     // Takes current states of pins as called
 template<typename I, typename O>
 void LogicBlock<I,O>::sampleRun(logicPtr passedFn) {
-    if (passedFn == nullptr) return; // Guard against calling an unassigned pointer
+    if (passedFn == nullptr) []{Serial.println("LogicBlock: passedFn is nullptr"); return;}; // Guard against calling an unassigned pointer
     readInputs();                           // READ
     outputStates = passedFn(inputStates);   // PROCESS
     writeOutputs();                         // WRITE
