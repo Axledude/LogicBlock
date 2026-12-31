@@ -27,21 +27,21 @@
 #define BOOLSTRING_BYTE_SIZE sizeof(BOOLSTRING_SIZE)
 #define BOOLSTRING_BIT_SIZE sizeof(BOOLSTRING_SIZE)*8
 
-typedef BOOLSTRING_SIZE BoolString; // all outputs concatenated as a nbit int
+typedef BOOLSTRING_SIZE BoolString;             // all outputs concatenated as a nbit int
 typedef uint64_t ExtendedBoolString;
 typedef uint8_t Pin;
 using std::vector;
 
-using DigitalSignals = BoolString;    // use as selectors in constructor
-using AnalogSignals  = vector<BoolString>;   // use as selectors in constructor
+using DigitalSignals = BoolString;
+using AnalogSignals  = vector<BoolString>;      // use as selectors in constructor
 
 template<typename InTp, typename OutTp>
 class LogicBlock {
     using logicPtr = OutTp(*)(InTp);
     logicPtr logic;
-    vector<Pin>  //  exchangable meanings for "PinNam" or "PinValue"
-        inputs,  // { D0,D3,D4,D2 } == { (!2)(4)(!3)(!0) |   0100   }
-        outputs; // {  A0, A1, A2 } == { (8ub)(8ub)(8ub) | 0|127|255}
+    vector<Pin>                                 //  exchangable meanings for "PinNam" or "PinValue"
+        inputs,                                 // { D0,D3,D4,D2 } == { (!2)(4)(!3)(!0) |   0100   }
+        outputs;                                // {  A0, A1, A2 } == { (8ub)(8ub)(8ub) | 0|127|255}
     InTp inputStates;
     OutTp outputStates;
 public:
